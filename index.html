@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>APP đồng hồ cát</title>
-<meta name="claude:search" content="Đồng hồ cát đếm ngược (countdown timer) bằng tiếng Việt. Chọn thời gian bằng núm xoay hoặc nhập nhanh, xem cát chảy, có nhạc chuông khi hết giờ và đổi được theme, font, màu cát.">
+<meta name="claude:search" content="Đồng hồ cát đếm ngược (countdown timer) tiếng Việt, có giờ Việt Nam, đếm FPS và chế độ chống lag. Chọn thời gian bằng núm xoay hoặc nhập nhanh, có nhạc chuông, đổi được theme, font, màu cát.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Nunito:wght@400;800&family=Poppins:wght@400;700&family=Roboto:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#10142b;--bg2:#2b2f63;--card:#ffffff14;--fg:#f2f3ff;--acc:#9db4ff;--wood:#59608f;--font:'Be Vietnam Pro',sans-serif}
@@ -44,11 +44,21 @@ h2{font-size:1.15rem;margin:0 0 10px}
 #over i{position:absolute;top:-20px;width:9px;height:15px;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#now{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums}
+#date,#fps,#pnote{font-size:.85rem}
+#potato{font-size:.85rem;margin:6px 0}
+body.potato{background:var(--bg)}
+body.potato,body.potato *{animation:none!important;transition:none!important;box-shadow:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 <body>
 <main>
+<header>
+<div id="now"></div><div id="date"></div>
+<div class="row"><span id="fps">-- FPS</span><button id="potato" aria-pressed="false">Your device potato? / Có phải điện thoại bạn lag ko?</button></div>
+<div id="pnote" role="status"></div>
+</header>
 <h1>Đồng hồ cát đếm ngược</h1>
 <canvas id="glass" role="img" aria-label="Đồng hồ cát"></canvas>
 <div id="time" aria-live="off"></div>
@@ -221,7 +231,9 @@ $('pick').oninput=e=>{setSand(e.target.value);$('hex').value=sand.toUpperCase()}
 
 /* ---- Vẽ đồng hồ cát ---- */
 const cv=$('glass'),x=cv.getContext('2d'),dpr=window.devicePixelRatio||1;
-cv.width=300*dpr;cv.height=440*dpr;x.scale(dpr,dpr);
+let potato=false,frames=0,mark=0,drawn=0;
+function setRes(d){cv.width=300*d;cv.height=440*d;x.setTransform(d,0,0,d,0,0)}
+setRes(dpr);
 const width=d=>7+95*Math.pow(Math.sin(Math.min(1,d/144)*Math.PI/2),1.7);
 const area=[0],base=[0];
 for(let h=1;h<=180;h++){area[h]=area[h-1]+width(h);base[h]=base[h-1]+width(181-h)}
@@ -236,7 +248,7 @@ function pile(surface,bottom){
   for(let dx=-108;dx<=108;dx+=3)p.lineTo(150+dx,surface(Math.abs(dx)));
   p.lineTo(258,bottom);p.lineTo(42,bottom);p.closePath();
   x.save();x.clip(p);x.fillStyle=sand;x.fillRect(0,0,300,440);
-  for(const [gx,gy,r] of grains){x.fillStyle=r<.5?'#0003':'#fff6';x.fillRect(gx,gy,1.6,1.6)}
+  for(const [gx,gy,r] of potato?[]:grains){x.fillStyle=r<.5?'#0003':'#fff6';x.fillRect(gx,gy,1.6,1.6)}
   x.restore();
 }
 function draw(now){
@@ -252,8 +264,8 @@ function draw(now){
   if(r>0&&(state==='run'||state==='pause')){
     const floor=400-bot-mound*.4,span=floor-220;
     x.fillStyle=sand;x.fillRect(149,218,2,span);
-    for(let i=0;i<34;i++){const p=(flow/650+i/34)%1;x.fillRect(148.5+Math.sin(i*7)*2.5*p,220+span*p*p,3,3)}
-    for(let i=0;i<10;i++){const p=(flow/350+i/10)%1;x.fillRect(150+(i-4.5)*5*p,floor-Math.sin(p*Math.PI)*9,2,2)}
+    for(let i=0;i<(potato?0:34);i++){const p=(flow/650+i/34)%1;x.fillRect(148.5+Math.sin(i*7)*2.5*p,220+span*p*p,3,3)}
+    for(let i=0;i<(potato?0:10);i++){const p=(flow/350+i/10)%1;x.fillRect(150+(i-4.5)*5*p,floor-Math.sin(p*Math.PI)*9,2,2)}
   }
   x.restore();
   const css=getComputedStyle(document.documentElement);
@@ -263,9 +275,28 @@ function draw(now){
   x.fillStyle=x.strokeStyle=css.getPropertyValue('--wood');
   for(const y of[16,400]){x.beginPath();x.rect(24,y,252,24);x.fill()}
   for(const px of[34,266]){x.beginPath();x.moveTo(px,40);x.lineTo(px,400);x.stroke()}
-  requestAnimationFrame(draw);
 }
-setTotal(60);requestAnimationFrame(draw);
+/* đo FPS; chế độ nhẹ chỉ vẽ đồng hồ cát 10 lần/giây */
+function loop(now){
+  frames++;
+  if(now-mark>=1000){$('fps').textContent=Math.round(frames*1000/(now-mark))+' FPS';frames=0;mark=now}
+  if(!potato||now-drawn>=100){drawn=now;draw(now)}
+  requestAnimationFrame(loop);
+}
+$('potato').onclick=()=>{
+  potato=!potato;
+  document.body.classList.toggle('potato',potato);
+  $('potato').classList.toggle('on',potato);$('potato').setAttribute('aria-pressed',potato);
+  setRes(potato?1:dpr);drawn=0;
+  $('pnote').textContent=potato?'Đã bật chế độ nhẹ. Bấm lần nữa để tắt.':'';
+};
+/* giờ Việt Nam */
+const tz={timeZone:'Asia/Ho_Chi_Minh'};
+const vTime=new Intl.DateTimeFormat('en-GB',{...tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const vDate=new Intl.DateTimeFormat('vi-VN',{...tz,weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+function clock(){const d=new Date();$('now').textContent=vTime.format(d);$('date').textContent=vDate.format(d)+' · Giờ Việt Nam'}
+clock();setInterval(clock,250);
+setTotal(60);requestAnimationFrame(loop);
 </script>
 </body>
 </html>
