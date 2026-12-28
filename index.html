@@ -50,22 +50,66 @@ h2{font-size:1.15rem;margin:0 0 10px}
 body.potato{background:var(--bg)}
 body.potato,body.potato *{animation:none!important;transition:none!important;box-shadow:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#khint{border:0;background:none;font-size:.85rem;text-decoration:underline;margin-top:8px}
+dialog{background:var(--bg);color:var(--fg);border:2px solid var(--acc);border-radius:18px;width:min(92vw,420px);text-align:left;padding:16px}
+dialog::backdrop{background:#0009}
+dialog li{margin:8px 0}
+kbd{border:1px solid var(--acc);border-radius:6px;padding:0 6px}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 125px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;margin:-16px -16px 12px;padding:4px 10px;display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"items clock tray";align-items:center;gap:4px;background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--acc)}
+#items{grid-area:items;display:flex;gap:2px}
+#clk{grid-area:clock}
+#bar #now{font-size:1.25rem}
+#bar #date{font-size:.72rem}
+#fps{grid-area:tray;justify-self:end}
+#bar button{border:0;border-bottom:3px solid transparent;border-radius:8px;background:none;color:var(--fg);padding:4px 9px;font-size:.75rem}
+#bar button span{display:block;font-size:1.2rem}
+#bar button:hover{background:var(--card)}
+#bar button.cur{background:var(--card);border-bottom-color:var(--acc)}
+body.potato #bar{background:var(--bg);backdrop-filter:none}
+@media(max-width:860px){#bar{grid-template-areas:". clock tray" "items items items"}#items{justify-content:space-around}}
+.win{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 66px);left:12px;width:min(360px,calc(100% - 24px));max-height:calc(100vh - 90px);overflow:auto;padding:12px 14px;background:var(--bg);border:2px solid var(--acc);border-radius:14px;box-shadow:0 16px 40px #0007;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;translate:0 -10px}}
+.win section{margin:0;padding:0;background:none}
+.tt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+@media(max-width:860px){.win{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:62vh}#bar button{padding:4px 2px}}
+#bar button.on{background:var(--acc);color:var(--bg)}
+#wel{position:fixed;inset:0;z-index:8;display:grid;place-content:center;padding:16px;pointer-events:none;background:var(--bg)}
+#wel[hidden]{display:none}
+#wel h2{font-size:clamp(1.8rem,8vw,3.5rem);margin:0}
 </style>
 </head>
 <body>
+<nav id="bar" aria-label="Thanh công cụ">
+<div id="items">
+<button data-win="" class="cur"><span>⏳</span>Đồng hồ</button>
+<button data-win="wset"><span>🎛️</span>Đặt giờ</button>
+<button data-win="wtheme"><span>🎨</span>Theme</button>
+<button data-win="wring"><span>🔔</span>Chuông</button>
+<button id="potato" aria-pressed="false" title="Your device potato? / Có phải điện thoại bạn lag ko?"><span>🥔</span>Chống lag</button>
+<button id="kbar"><span>⌨️</span>Phím tắt</button>
+</div>
+<div id="clk"><div id="now"></div><div id="date"></div></div>
+<span id="fps">-- FPS</span>
+</nav>
 <main>
-<header>
-<div id="now"></div><div id="date"></div>
-<div class="row"><span id="fps">-- FPS</span><button id="potato" aria-pressed="false">Your device potato? / Có phải điện thoại bạn lag ko?</button></div>
-<div id="pnote" role="status"></div>
-</header>
 <h1>Đồng hồ cát đếm ngược</h1>
 <canvas id="glass" role="img" aria-label="Đồng hồ cát"></canvas>
 <div id="time" aria-live="off"></div>
 <div class="row">
-<button id="start">Bắt đầu</button><button id="pause">Tạm dừng</button><button id="resume">Tiếp tục</button><button id="reset">Đặt lại</button><button id="test">Nghe thử chuông</button>
+<button id="start">Bắt đầu</button><button id="pause">Tạm dừng</button><button id="resume">Tiếp tục</button><button id="reset">Đặt lại</button>
 </div>
+<button id="khint" type="button">Ấn Ctrl (hoặc Command trên Mac)+ / để mở phím tắt</button>
 
+<div id="msg" role="status"></div>
+
+<footer>
+<p><b>Tạo bởi Claude (gói FREE)</b></p>
+<p>Người lên ý tưởng và chỉnh sửa: <b>Mynameisbruh14 (Lê Hoàng Nam)</b></p>
+</footer>
+</main>
+<div class="win" id="wset" role="dialog" aria-label="Đặt giờ" hidden><div class="tt"><b>Đặt giờ</b><button class="x" aria-label="Đóng">X</button></div>
 <section id="setter">
 <div class="row knobs" id="knobs"></div>
 <div class="row" style="margin-top:14px">
@@ -73,10 +117,9 @@ body.potato,body.potato *{animation:none!important;transition:none!important;box
 <button id="apply">Áp dụng</button>
 </div>
 </section>
-<div id="msg" role="status"></div>
-
-<section>
-<h2>Tuỳ chỉnh theme</h2>
+</div>
+<div class="win" id="wtheme" role="dialog" aria-label="Tuỳ chỉnh theme" hidden><div class="tt"><b>Tuỳ chỉnh theme</b><button class="x" aria-label="Đóng">X</button></div>
+<section id="themeBox">
 <div class="row" id="themes"></div>
 <p><label>Font chữ <select id="font"></select></label></p>
 <div class="row">
@@ -86,12 +129,28 @@ body.potato,body.potato *{animation:none!important;transition:none!important;box
 </div>
 <p><a href="https://www.google.com/search?q=Google+color+picker+HEX" target="_blank" rel="noopener">Tìm mã màu HEX trên Google</a></p>
 </section>
-<footer>
-<p><b>Tạo bởi Claude (gói FREE)</b></p>
-<p>Người lên ý tưởng và chỉnh sửa: <b>Mynameisbruh14 (Lê Hoàng Nam)</b></p>
-</footer>
-</main>
+</div>
+<div class="win" id="wring" role="dialog" aria-label="Chuông" hidden><div class="tt"><b>Chuông</b><button class="x" aria-label="Đóng">X</button></div>
+<p>Khi hết giờ, chuông kêu 30 giây.</p><button id="test">Nghe thử chuông</button>
+</div>
+<div id="wel" role="status" hidden><div><h2>Welcome to Anti-Poteteo</h2><p>🥔 Đã bật chế độ nhẹ</p></div></div>
 <div id="over" role="alertdialog" aria-label="Hết giờ"><h2>⏳ Hết giờ!</h2><div><button id="close">Đóng và đặt lại</button></div></div>
+
+<dialog id="keys" aria-labelledby="kt">
+<div class="row" style="justify-content:space-between"><h2 id="kt">- Phím tắt -</h2><button id="kx" aria-label="Đóng">X</button></div>
+<p>Ghi chú: ctrl có thể là command trên mac</p>
+<ul>
+<li><kbd>Phím Cách</kbd>: Bắt đầu / dừng lại / tiếp tục</li>
+<li><kbd>R</kbd>: Đặt lại</li>
+<li><kbd>E</kbd>: Nhập thời gian nhanh, rồi <kbd>Enter</kbd> để áp dụng</li>
+<li>Mở Đặt giờ, <kbd>Tab</kbd> chọn núm, rồi <kbd>↑</kbd> <kbd>↓</kbd>: tăng / giảm</li>
+<li><kbd>M</kbd>: Nghe thử / tắt chuông</li>
+<li><kbd>T</kbd>: Đổi theme</li>
+<li><kbd>P</kbd>: Bật / tắt chế độ nhẹ</li>
+<li><kbd>Esc</kbd>: Đóng cửa sổ, bảng này hoặc thông báo hết giờ</li>
+<li><kbd>Ctrl</kbd> + <kbd>/</kbd>: Mở / đóng bảng phím tắt</li>
+</ul>
+</dialog>
 
 <script>
 const $=id=>document.getElementById(id), MAX=10800;
@@ -199,7 +258,7 @@ function finish(){
 function quick(){
   const v=parseTime($('quick').value);
   if(!(v>=1&&v<=MAX)){$('msg').textContent='Chưa hợp lệ. Nhập từ 1 giây đến 3 giờ, ví dụ 90s, 5m, 01:30, 01:20:30.';return}
-  setTotal(v);$('msg').textContent='Đã áp dụng.';
+  setTotal(v);$('msg').textContent='Đã áp dụng.';$('quick').blur();
 }
 $('apply').onclick=quick;
 $('test').onclick=()=>ringing?stopRing():playRing();
@@ -288,8 +347,18 @@ $('potato').onclick=()=>{
   document.body.classList.toggle('potato',potato);
   $('potato').classList.toggle('on',potato);$('potato').setAttribute('aria-pressed',potato);
   setRes(potato?1:dpr);drawn=0;
-  $('pnote').textContent=potato?'Đã bật chế độ nhẹ. Bấm lần nữa để tắt.':'';
+  welcome(potato);
 };
+/* hiệu ứng chào (dùng Web Animations nên vẫn chạy khi chế độ nhẹ tắt animation CSS) */
+let welT;
+function welcome(on){
+  const w=$('wel');clearTimeout(welT);w.getAnimations({subtree:true}).forEach(a=>a.cancel());w.hidden=!on;
+  if(!on)return;
+  w.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],2400);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)
+    w.firstElementChild.animate([{transform:'scale(.4)'},{transform:'scale(1.1)',offset:.7},{transform:'scale(1)'}],700);
+  welT=setTimeout(()=>w.hidden=true,2400);
+}
 /* giờ Việt Nam */
 const tz={timeZone:'Asia/Ho_Chi_Minh'};
 const vTime=new Intl.DateTimeFormat('en-GB',{...tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -297,6 +366,43 @@ const vDate=new Intl.DateTimeFormat('vi-VN',{...tz,weekday:'long',day:'2-digit',
 function clock(){const d=new Date();$('now').textContent=vTime.format(d);$('date').textContent=vDate.format(d)+' · Giờ Việt Nam'}
 clock();setInterval(clock,250);
 setTotal(60);requestAnimationFrame(loop);
+
+/* ---- Taskbar: mỗi nút mở một cửa sổ ---- */
+let openId='';
+const winBtns=[...document.querySelectorAll('[data-win]')],slot=document.createComment('msg');
+$('msg').before(slot);
+function openWin(id){
+  openId=id===openId?'':id;
+  document.querySelectorAll('.win').forEach(w=>w.hidden=w.id!==openId);
+  if(state==='idle')$('msg').textContent='';
+  if(openId)$(openId).append($('msg'));else slot.after($('msg'));
+  winBtns.forEach(b=>b.classList.toggle('cur',b.dataset.win===openId));
+}
+winBtns.forEach(b=>b.onclick=()=>openWin(b.dataset.win));
+document.querySelectorAll('.x').forEach(b=>b.onclick=()=>openWin(''));
+
+/* ---- Phím tắt ---- */
+const keys=$('keys'),toggleKeys=()=>keys.open?keys.close():keys.showModal();
+$('khint').onclick=toggleKeys;$('kx').onclick=()=>keys.close();
+keys.onclose=()=>document.activeElement.blur();
+if(/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||!matchMedia('(any-pointer:fine)').matches)$('khint').hidden=true;
+$('kbar').onclick=toggleKeys;$('kbar').hidden=$('khint').hidden;
+/* bấm chuột xong thì bỏ focus, để Phím Cách luôn là bắt đầu / dừng */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail)b.blur()});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&(e.code==='Slash'||e.key==='/')){e.preventDefault();toggleKeys();return}
+  if(keys.open||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  const t=e.target;
+  if(e.key==='Escape'){if($('over').classList.contains('show'))$('close').click();else if(openId)openWin('');else if(t.blur)t.blur();return}
+  if(t.matches('input,select,textarea'))return;
+  if(e.code==='Space'){
+    if(t.matches('button,a'))return;
+    e.preventDefault();$({idle:'start',run:'pause',pause:'resume',done:'close'}[state]).click();return;
+  }
+  if(e.code==='KeyE'){e.preventDefault();if(openId!=='wset')openWin('wset');$('quick').focus()}
+  else if(e.code==='KeyT'){const c=[...$('themes').children];c[(c.findIndex(b=>b.classList.contains('on'))+1)%c.length].click()}
+  else{const id={KeyR:'reset',KeyM:'test',KeyP:'potato'}[e.code];if(id)$(id).click()}
+});
 </script>
 </body>
 </html>
