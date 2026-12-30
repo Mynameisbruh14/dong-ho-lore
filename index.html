@@ -75,6 +75,11 @@ body.potato #bar{background:var(--bg);backdrop-filter:none}
 .tt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 @media(max-width:860px){.win{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:62vh}#bar button{padding:4px 2px}}
 #bar button.on{background:var(--acc);color:var(--bg)}
+#feedback{border-bottom:3px solid transparent;border-radius:8px;color:var(--fg);padding:4px 9px;font-size:.75rem;text-decoration:none;white-space:nowrap;transition:transform .12s,background .2s}
+#feedback span{display:block;font-size:1.2rem}
+#feedback:hover{background:var(--card)}
+#feedback:active{transform:scale(.94)}
+@media(max-width:860px){#feedback{padding:4px 2px}}
 #wel{position:fixed;inset:0;z-index:8;display:grid;place-content:center;padding:16px;pointer-events:none;background:var(--bg)}
 #wel[hidden]{display:none}
 #wel h2{font-size:clamp(1.8rem,8vw,3.5rem);margin:0}
@@ -89,6 +94,7 @@ body.potato #bar{background:var(--bg);backdrop-filter:none}
 <button data-win="wring"><span>🔔</span>Chuông</button>
 <button id="potato" aria-pressed="false" title="Your device potato? / Có phải điện thoại bạn lag ko?"><span>🥔</span>Chống lag</button>
 <button id="kbar"><span>⌨️</span>Phím tắt</button>
+<a id="feedback" href="https://forms.gle/hDAssP6J5z2xrSRq8" target="_blank" rel="noopener"><span>💬</span>Góp ý</a>
 </div>
 <div id="clk"><div id="now"></div><div id="date"></div></div>
 <span id="fps">-- FPS</span>
@@ -105,7 +111,7 @@ body.potato #bar{background:var(--bg);backdrop-filter:none}
 <div id="msg" role="status"></div>
 
 <footer>
-<p><b>Tạo bởi Claude (gói FREE)</b></p>
+<p><b>Tạo bởi Claude (gói PRO)</b></p>
 <p>Người lên ý tưởng và chỉnh sửa: <b>Mynameisbruh14 (Lê Hoàng Nam)</b></p>
 </footer>
 </main>
