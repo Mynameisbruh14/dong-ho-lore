@@ -18,7 +18,7 @@ This is a simple HTML project created for countdown timer.
 - HTML (yep, HTML 100%)
 - Claude AI (50% used)
 ## 📥 Installation
-Go [this website](mynameisbruh14.github.io/dong-ho-lore) to use!
+Go [this website](https://mynameisbruh14.github.io/dong-ho-lore) to use!
 ## 👨‍💻 Credits
 Created by **Mynameisbruh14**.
 
