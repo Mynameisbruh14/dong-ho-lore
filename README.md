@@ -11,7 +11,6 @@ This is a simple HTML project created for countdown timer.
 - Chống lag: if your device is so lag, turn it on and it will re-optimize for faster
 - Phím tắt (only for Computer): Show the keyboard shotcut
 ### #2: The timer controls
-<img width="556" height="141" alt="image" src="https://github.com/user-attachments/assets/f63fc769-1326-4910-9876-49993fb0ece6" />
 - Bắt đầu: Start countdown
 - Tạm dừng: Pause the countdown
 - Tiếp tục: Resume the countdown
