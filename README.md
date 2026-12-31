@@ -3,7 +3,6 @@
 This is a simple HTML project created for countdown timer.
 ## ✨ Features
 ### #1: The menu
-<img width="1865" height="70" alt="image" src="https://github.com/user-attachments/assets/3e53aa5c-4e16-48ae-9eae-f9ef6d2d6918" />
 - Đồng hồ: Show the sandglass
 - Đặt giờ: Set the time for the sandglass
 - Theme: Change the theme
